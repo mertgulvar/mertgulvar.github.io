@@ -1,0 +1,22 @@
+# court1907.pages.dev yayınını GitHub Pages'e kopyalar: https://mertgulvar.github.io
+# (pages.dev bazı Türk operatörlerinde engelli). Kaynak 2 saatte bir resmî verilerle güncellenir; kopya da 2 saatte bir.
+name: pages
+on:
+  push: { branches: [main] }
+  schedule: [{ cron: '41 */2 * * *' }]
+  workflow_dispatch: {}
+permissions: { contents: read, pages: write, id-token: write }
+concurrency: { group: pages, cancel-in-progress: false }
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: '${{ steps.d.outputs.page_url }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Kaynak siteden kopyala
+        run: python3 scripts/mirror.py
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: _site }
+      - id: d
+        uses: actions/deploy-pages@v4
