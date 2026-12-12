@@ -1,0 +1,15 @@
+# GitHub, 60 gün hareketsiz depolarda zamanlı işleri durdurur. Ayda bir küçük bir kayıt atarak 2 saatlik yenilemeyi canlı tutar.
+name: keepalive
+on:
+  schedule: [{ cron: '23 5 1 * *' }]
+  workflow_dispatch: {}
+permissions: { contents: write }
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          date -u +%FT%TZ > .keepalive
+          git config user.name court1907-bot; git config user.email court1907-bot@users.noreply.github.com
+          git add .keepalive && git commit -m "keepalive $(date -u +%F)" && git push
