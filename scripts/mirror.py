@@ -24,8 +24,8 @@ if og: refs.add(og.group(1))
 assets = [r for r in refs if r.startswith('/assets/') or r.endswith(('.jpg', '.png', '.svg', '.webmanifest'))]
 for a in assets:
     data = get(a); put(a, data)
-    if a.endswith('.css'):
-        for u in set(re.findall(r'url\((/assets/[^)"\']+)\)', data.decode('utf-8', 'ignore'))): put(u, get(u))
+    if a.endswith(('.css', '.js')):
+        for u in set(re.findall(r'[("\'](/assets/[^)"\'\s]+\.(?:webp|woff2|png|jpg|svg|mp4))', data.decode('utf-8', 'ignore'))): put(u, get(u))
 for s in STATIC:
     try: put(s, get(s))
     except Exception as e: print(f'uyarı: {s} alınamadı: {e}')
@@ -33,4 +33,10 @@ put('index.html', html.replace(SRC, DST).encode('utf-8'))
 put('robots.txt', f'User-agent: *\nAllow: /\nSitemap: {DST}/sitemap.xml\n'.encode())
 put('sitemap.xml', f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>{DST}/</loc><changefreq>daily</changefreq></url></urlset>\n'.encode())
 put('.nojekyll', b'')
+missing = []
+for f in os.listdir(os.path.join(OUT, 'assets')):
+    if f.endswith('.css'):
+        for u in re.findall(r'[("\'](/assets/[^)"\'\s]+)', open(os.path.join(OUT, 'assets', f), encoding='utf-8').read()):
+            if not os.path.exists(os.path.join(OUT, u.lstrip('/'))): missing.append(u)
+if missing: sys.exit(f'eksik dosyalar: {missing}')
 print(f'kopyalandı: {len(assets)} dosya + {len(STATIC)} sabit dosya')
